@@ -128,7 +128,8 @@ test('Docker build / BuildKit failures isolate stage and exit code diagnostics w
   const exit137=analyze('ERROR [builder 4/5] RUN npm run build\nAPI_TOKEN=secret-sentinel\nprocess "/bin/sh -c npm run build" did not complete successfully: exit code: 137');
   const f137=exit137.findings.find(f=>f.id==='docker-build');
   assert.ok(f137);
-  assert.match(f137.title,/exit 137/i);
+  assert.match(f137.title,/SIGKILL.*exit 137/i);
+  assert.ok(!analyze('exit code: 1370').findings.some(f => f.id === 'memory'));
   assert.ok(exit137.findings.some(f=>f.id==='memory'));
   assert.ok(!JSON.stringify(exit137).includes('secret-sentinel'));
   assert.ok(!markdown(exit137).includes('secret-sentinel'));
